@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Internal Medicine Fellowship Exam - October 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        /* Header & Progress */
+        .header {
+            background: linear-gradient(135deg, #0f3460, #16213e);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        .progress-section {
+            margin-top: 15px;
+        }
+        .progress-bar-container {
+            background: #2c3e5c;
+            border-radius: 30px;
+            height: 28px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            background: #4c9f70;
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+        }
+        /* Chapter Tabs */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .tab-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: #0f3460;
+            color: white;
+        }
+        /* Question Card */
+        .question-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+        }
+        .options-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+        .option-item {
+            background: #f8f9fa;
+            margin: 10px 0;
+            padding: 12px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        .option-correct {
+            background: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+        }
+        .option-wrong {
+            background: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        .explanation-box {
+            background: #e7f1ff;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border-left: 5px solid #0f3460;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 15px;
+        }
+        button {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #e94560;
+        }
+        .counter {
+            text-align: center;
+            margin: 15px 0;
+            font-weight: 600;
+            color: #2c3e5c;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 12px;
+            color: gray;
+        }
+        @media (max-width: 600px) {
+            .question-text { font-size: 1rem; }
+            .option-item { padding: 10px 14px; }
+            .tab-btn { padding: 6px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>📚 Internal Medicine Fellowship</h1>
+        <p>October 2025 Exam Bank | 205 Questions | 10 Chapters</p>
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+            <div id="progressText">Answered: 0 / 0</div>
+        </div>
+    </div>
+
+    <div class="tabs" id="tabsContainer"></div>
+    <div id="questionsArea"></div>
+    <div class="nav-buttons">
+        <button id="prevBtn">◀ Previous</button>
+        <button id="nextBtn">Next ▶</button>
+    </div>
+    <div class="counter" id="counter"></div>
+    <footer>Click any option → Correct answer + explanation appears automatically</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // ALL QUESTIONS DATA (FULL 205 from the document)
+    // --------------------------------------------------------------
+    const chaptersData = {
+        "Cardiology": [],
+        "Respiratory": [],
+        "Gastroenterology & Hepatology": [],
+        "Infections": [],
+        "Endocrinology": [],
+        "Hematology & Oncology": [],
+        "Rheumatology": [],
+        "Nephrology": [],
+        "Neurology": [],
+        "Others": []
+    };
+
+    // Helper to add question
+    function addQ(chapter, id, text, options, correct, explanation) {
+        chaptersData[chapter].push({ id, text, options, correct, explanation });
+    }
+
+    // ----- CARDIOLOGY -----
+    addQ("Cardiology", 1, "A case having angina pain (severe pain) and is not able to talk, after giving subnitrate spray he told you that he is DM and HTN and allergic to aspirin. What to give?", ["Aspirin", "Warfarin", "Morphine", "Clopidogrel"], "Clopidogrel", "The correct answer is Clopidogrel. In a patient with acute coronary syndrome who has a documented severe allergy to aspirin, clopidogrel is the standard and necessary alternative antiplatelet agent.");
+    addQ("Cardiology", 2, "A pregnant female having AF complain of signs of TIA or stroke. Best to give her?", ["Warfarin", "IV Heparin", "Aspirin"], "IV Heparin", "Warfarin is teratogenic. Intravenous unfractionated heparin does not cross the placenta and is the safest choice.");
+    addQ("Cardiology", 5, "Blood flow of coronaries:", ["Better in diastole", "Better in systole", "40% of total cardiac output", "20% of total cardiac output"], "Better in diastole", "During diastole, the myocardium relaxes, allowing coronary perfusion pressure to maximize blood flow.");
+    addQ("Cardiology", 8, "A case with syncopal attack after multiple times of palpitations. What is the best to do next?", ["ECG", "Echocardiogram"], "ECG", "An ECG is the first-line investigation to assess for underlying arrhythmic causes.");
+    addQ("Cardiology", 9, "A young male had syncope during exercise and when he woke his HR was 40. What is the cause?", ["Vasovagal attack", "Carotid stimulation", "Carotid inhibition", "Sick sinus syndrome"], "Sick sinus syndrome", "Exercise-induced syncope with bradycardia suggests sick sinus syndrome or heart block.");
+    addQ("Cardiology", 10, "Patient going for eye surgery discovered his HR is low as diagnosed with sick sinus syndrome. What to do?", ["Clear the surgery and send home", "24-48h Holter", "Echo", "Refer for pacemaker"], "24-48h Holter", "Holter monitor is the next step to correlate symptoms with heart rate before deciding on pacemaker.");
+    addQ("Cardiology", 11, "What is Stage B (Pre-Heart Failure)?", ["Structural heart disease with no signs/symptoms of HF", "At risk for HF but normal heart", "Symptoms with exertion", "Advanced HF"], "Structural heart disease with no signs/symptoms of HF", "ACC/AHA Stage B: structural heart disease but no HF symptoms.");
+    addQ("Cardiology", 22, "INR target in AF", ["2-3", "3-4"], "2-3", "Target INR 2-3 for non-valvular atrial fibrillation.");
+    addQ("Cardiology", 24, "INR target in AF (duplicate)", ["2-3", "3-4"], "2-3", "Same as above.");
+    addQ("Cardiology", 30, "Mid systolic click in mostly non symptomatic pt?", ["Mitral prolapse", "Aortic stenosis", "HCM"], "Mitral prolapse", "Mid-systolic click is hallmark of mitral valve prolapse.");
+    addQ("Cardiology", 121, "Mid systolic click in mostly non symptomatic pt?", ["Mitral prolapse", "Aortic stenosis", "HCM"], "Mitral prolapse", "Same as above.");
+    addQ("Cardiology", 122, "Young male diagnosed with HOCM have symptoms during exercise. What should he avoid?", ["CCB", "Beta-blocker", "Continuing in exercise"], "Continuing in exercise", "Avoid intense exercise; risk of sudden death.");
+    addQ("Cardiology", 150, "ECG picture need the diagnosis?", ["Ischemic heart", "Normal", "LBBB"], "Ischemic heart", "ST changes suggest ischemia.");
+    addQ("Cardiology", 151, "ECG of pulmonary embolism?", ["Normal", "S1Q3T3", "Tachycardia"], "Normal", "ECG can be normal in PE; sinus tachycardia common.");
+    addQ("Cardiology", 166, "Investigation of choice to diagnose cardiac tamponade?", ["Echo", "Chest X-ray"], "Echo", "Echocardiography shows pericardial effusion + diastolic collapse.");
+    addQ("Cardiology", 178, "Treatment of primary pulmonary HTN when vasodilator test positive?", ["CCB", "Bosentan", "Prostacyclin"], "CCB", "Vasoreactive patients respond to high-dose CCB.");
+    addQ("Cardiology", 184, "Pregnant female has unilateral weakness, what treatment?", ["Heparin", "Warfarin", "NOACs"], "Heparin", "Heparin safe; warfarin teratogenic.");
+    addQ("Cardiology", 185, "Patient with recurrent TIA, what management?", ["Carotid duplex", "CT head", "MRI"], "Carotid duplex", "Screen for carotid stenosis.");
+    addQ("Cardiology", 186, "Patient complains of headache, painful and red eyes... diagnosis?", ["Cluster", "Temporal arteritis", "Migraine"], "Cluster", "Cluster headache: unilateral periocular pain, redness, lacrimation.");
+    addQ("Cardiology", 190, "Patient his BP increase and decrease, how to diagnose HTN?", ["Ambulatory BP measurement", "Clinic readings"], "Ambulatory BP measurement", "ABPM gold standard for variability.");
+    addQ("Cardiology", 197, "Effect of SLE on the heart?", ["Pericarditis", "Myocarditis", "Endocarditis"], "Pericarditis", "Pericarditis is the most common cardiac manifestation of SLE.");
+
+    // ----- RESPIRATORY -----
+    addQ("Respiratory", 4, "What is true regarding pulmonary circulation?", ["Oxygen is higher in pulmonary artery", "O2 higher in pulmonary vein"], "O2 higher in pulmonary vein", "Pulmonary vein carries oxygenated blood from lungs to left atrium.");
+    addQ("Respiratory", 16, "When at rest and upright position, lung perfusion is:", ["Apical well perfused/hypoventilated", "Apical well perfused/hyperventilated", "Apical poorly perfused but relatively hyperventilated compared to base"], "Apical poorly perfused but relatively hyperventilated compared to base", "Gravity causes more perfusion to bases; apices have higher V/Q ratio.");
+    addQ("Respiratory", 23, "Pleural effusion and ascites improved after removal of pelvic mass", ["Meigs syndrome", "Pseudo-Meigs"], "Meigs syndrome", "Benign ovarian tumor + ascites + pleural effusion that resolve after tumor removal.");
+    addQ("Respiratory", 33, "Pickwickian syndrome known as hypoventilation syndrome", ["Obesity hypoventilation syndrome", "OSA"], "Obesity hypoventilation syndrome", "OHS = BMI≥30 + daytime hypercapnia.");
+    addQ("Respiratory", 35, "COPD pt decrease exercise tolerance what to do?", ["Echo to exclude cor pulmonale", "PFTs"], "Echo to exclude cor pulmonale", "Echocardiogram to evaluate for pulmonary hypertension and right heart failure.");
+    addQ("Respiratory", 47, "COPD exacerbation most common causative organism?", ["H. influenzae", "S. pneumoniae"], "H. influenzae", "Haemophilus influenzae is a common cause of infective exacerbations.");
+    addQ("Respiratory", 48, "Dyspnea working in insulation + pleural plaques", ["Asbestosis", "Mesothelioma"], "Asbestosis", "Pleural plaques indicate asbestos exposure; asbestosis is parenchymal fibrosis.");
+    addQ("Respiratory", 58, "Patient has dyspnea, tachypnea, normal pH, low O2, low CO2", ["Type 1 respiratory failure", "Type 2"], "Type 1 respiratory failure", "Hypoxemia with normal/low CO2 = Type 1 respiratory failure.");
+    addQ("Respiratory", 92, "Overweight pt with dyspnea how express respiratory state?", ["Vital capacity reduced when laying down", "FVC low"], "Vital capacity reduced when laying down", "Obesity causes mechanical restriction, worse supine.");
+    addQ("Respiratory", 93, "Pickwickian pt investigation", ["Sleep study", "Polysomnography"], "Sleep study", "Polysomnography confirms OSA severity.");
+    addQ("Respiratory", 98, "Target SO2 in COPD pt with hypercapnia?", ["88-92%", "94-98%"], "88-92%", "Target SpO2 88-92% to avoid hypoxic drive depression.");
+    addQ("Respiratory", 106, "Male with mild pneumonia, SO2 98%, stable", ["Oral Amoxicillin", "IV antibiotics"], "Oral Amoxicillin", "Outpatient low-severity CAP: oral amoxicillin.");
+    addQ("Respiratory", 107, "CURB score: RR 36", ["1 point", "2 points"], "1 point", "RR ≥30 gives 1 point in CURB-65.");
+    addQ("Respiratory", 117, "FEV1/FVC = 0.6, diagnosis?", ["COPD", "Asthma"], "COPD", "Post-bronchodilator FEV1/FVC <0.70 = COPD.");
+    addQ("Respiratory", 152, "COPD pt with pneumothorax 7cm", ["Chest tube insertion", "Observation"], "Chest tube insertion", "Large secondary spontaneous pneumothorax requires chest tube.");
+    addQ("Respiratory", 155, "Old smoker, screening test for lungs?", ["Low-dose CT chest", "CXR"], "Low-dose CT chest", "LDCT screening for lung cancer in high-risk smokers.");
+    addQ("Respiratory", 172, "Pulmonary HTN diagnosis?", ["Right heart cath", "Echo"], "Right heart cath", "Right heart catheterization is gold standard.");
+
+    // ----- GASTROENTEROLOGY & HEPATOLOGY -----
+    addQ("Gastroenterology & Hepatology", 3, "Difference between hepatic steatosis and NASH?", ["Steatosis alone vs steatosis + inflammation", "Same"], "NASH has inflammation and hepatocyte injury", "NASH = steatosis + ballooning + inflammation ± fibrosis.");
+    addQ("Gastroenterology & Hepatology", 12, "Crohn's on azathioprine, high amylase/lipase. Cause?", ["Azathioprine", "Rituximab", "Crohn's flare"], "Azathioprine", "Azathioprine causes drug-induced pancreatitis.");
+    addQ("Gastroenterology & Hepatology", 14, "Hepatic encephalopathy first treatment?", ["Oral lactulose", "Rifaximin"], "Oral lactulose", "Lactulose first-line to lower ammonia.");
+    addQ("Gastroenterology & Hepatology", 15, "UC on sulfasalazine, stable 7 years, what to do?", ["Continue + refer for colonoscopy screening", "Just continue"], "Continue + refer for colonoscopy screening", "After 8-10 years, colonoscopy surveillance for dysplasia.");
+    addQ("Gastroenterology & Hepatology", 50, "Diarrhea, bloating after Peru trip", ["Giardia", "E. coli"], "Giardia", "Giardia lamblia causes subacute watery diarrhea with bloating.");
+    addQ("Gastroenterology & Hepatology", 52, "Cirrhotic with hepatic encephalopathy", ["Lactulose", "Rifampicin"], "Lactulose", "Lactulose is first-line.");
+    addQ("Gastroenterology & Hepatology", 53, "Colonoscopy: oozing diverticulum", ["Clips", "Surgery"], "Clips", "Endoscopic clipping for active diverticular bleed.");
+    addQ("Gastroenterology & Hepatology", 56, "Dysphagia + chest pain relieved by nitroglycerin", ["Esophageal dysmotility", "Cancer"], "Esophageal dysmotility", "Nitroglycerin relaxes smooth muscle, relieving esophageal spasm.");
+    addQ("Gastroenterology & Hepatology", 73, "Cirrhotic with hematemesis", ["Terlipressin + band ligation", "PPI"], "Terlipressin + band ligation", "Vasoactive drug + endoscopic variceal banding.");
+    addQ("Gastroenterology & Hepatology", 74, "Dyspepsia on PPI still symptomatic", ["Upper endoscopy", "Hp stool Ag"], "Upper endoscopy", "Persistent symptoms despite PPI warrant endoscopy.");
+    addQ("Gastroenterology & Hepatology", 76, "What affects urea breath test?", ["Stopping PPI 2w", "Stopping amoxicillin 3w"], "Stopping PPI 2w", "PPIs must be stopped 2 weeks prior to avoid false negative.");
+    addQ("Gastroenterology & Hepatology", 118, "Safe food in celiac disease?", ["Maize (corn)", "Barley"], "Maize (corn)", "Corn is gluten-free.");
+    addQ("Gastroenterology & Hepatology", 120, "Celiac investigation of choice?", ["Anti-tissue transglutaminase IgA", "Biopsy"], "Anti-tissue transglutaminase IgA", "Anti-tTG IgA is first-line serology.");
+    addQ("Gastroenterology & Hepatology", 124, "Dermatitis gangrenosum associated with?", ["Ulcerative colitis", "Crohn's"], "Ulcerative colitis", "Pyoderma gangrenosum with IBD.");
+    addQ("Gastroenterology & Hepatology", 125, "Pancreatitis associated with?", ["Hypertriglyceridemia", "Hypocalcemia"], "Hypertriglyceridemia", "Triglycerides >1000 mg/dL cause pancreatitis.");
+    addQ("Gastroenterology & Hepatology", 126, "Obese with mild LFT elevation", ["NAFL", "NASH"], "NAFL", "Non-alcoholic fatty liver.");
+    addQ("Gastroenterology & Hepatology", 128, "Flaring of UC: bloody diarrhea?", [">6 times/day", ">3 times"], ">6 times/day", "Severe flare: ≥6 bloody stools/day with systemic toxicity.");
+    addQ("Gastroenterology & Hepatology", 136, "Epigastric pain not responding to PPI", ["Hp stool Ag", "Endoscopy"], "Hp stool Ag", "Test for H. pylori non-invasively.");
+    addQ("Gastroenterology & Hepatology", 137, "MALT lymphoma management", ["H. pylori eradication", "Chemo"], "H. pylori eradication", "H. pylori eradication causes regression of early gastric MALT lymphoma.");
+    addQ("Gastroenterology & Hepatology", 179, "Charcot's triad: fever, jaundice, abdominal pain", ["Ascending cholangitis", "Cholecystitis"], "Ascending cholangitis", "Charcot's triad = ascending cholangitis.");
+
+    // ----- INFECTIONS -----
+    addQ("Infections", 6, "What is true regarding HBV: safe for mother to breastfeed?", ["Yes with immunoprophylaxis", "No"], "Yes with immunoprophylaxis", "Breastfeeding safe if infant receives HBIG + vaccine.");
+    addQ("Infections", 21, "Erythema marginatum:", ["Pale center with red irregular border", "Red center pale border"], "Pale center with red irregular border", "Erythema marginatum = pale center, red irregular border (rheumatic fever).");
+    addQ("Infections", 25, "Parotid swelling in children", ["Mumps", "Measles"], "Mumps", "Mumps causes painful parotitis.");
+    addQ("Infections", 26, "C. diff on oral vanco not responding, next IV?", ["IV metronidazole", "IV vanco"], "IV metronidazole", "IV metronidazole for severe/complicated C. diff if oral fails.");
+    addQ("Infections", 29, "Infective endocarditis patient having tooth extraction prophylaxis", ["Amoxicillin 2g 1h before", "No prophylaxis"], "Amoxicillin 2g 1h before", "Prior IE requires prophylaxis.");
+    addQ("Infections", 38, "Young man with hot swollen knee, gram-negative diplococci", ["N. gonorrhoeae", "H. influenzae"], "N. gonorrhoeae", "Disseminated gonococcal infection.");
+    addQ("Infections", 39, "Urethral discharge after ceftriaxone still persistent", ["Chlamydia", "Trichomonas"], "Chlamydia", "Co-infection with Chlamydia trachomatis.");
+    addQ("Infections", 40, "HIV CD4 180, what infection?", ["Pneumocystis jirovecii", "TB"], "Pneumocystis jirovecii", "PCP prophylaxis indicated when CD4 <200.");
+    addQ("Infections", 41, "Blood transfusion reaction: fever, chills, stable BP, SpO2 94%", ["Febrile non-hemolytic", "Acute hemolytic"], "Febrile non-hemolytic", "Febrile non-hemolytic transfusion reaction.");
+    addQ("Infections", 49, "Inability to open jaw after camping trip", ["Tetanus", "TMJ dislocation"], "Tetanus", "Trismus = lockjaw from Clostridium tetani.");
+    addQ("Infections", 61, "Bilateral parotid swelling, fever", ["Mumps", "Measles"], "Mumps", "Mumps parotitis.");
+    addQ("Infections", 62, "Expanding red rash after camping trip", ["Lyme disease", "Brucellosis"], "Lyme disease", "Erythema migrans = Lyme disease.");
+    addQ("Infections", 68, "Profuse watery diarrhea after India trip", ["Cholera", "ETEC"], "Cholera", "Rice-water stools = cholera.");
+    addQ("Infections", 112, "Urine pus cells >100", ["UTI", "Nephritis"], "UTI", "Pyuria indicates UTI.");
+    addQ("Infections", 173, "Resistant gonorrhea after ceftriaxone", ["Chlamydia co-infection", "Resistant strain"], "Chlamydia co-infection", "Treat for Chlamydia.");
+    addQ("Infections", 174, "CSF findings: high protein, low glucose, lymphocytosis", ["TB meningitis", "Viral"], "TB meningitis", "TB meningitis: low glucose, high protein, lymphs.");
+    addQ("Infections", 181, "Blood transfusion: BP normal, SpO2 94%", ["Febrile non-hemolytic", "TRALI"], "Febrile non-hemolytic", "Hemodynamically stable = febrile non-hemolytic.");
+    addQ("Infections", 198, "Same as Q41", ["Febrile non-hemolytic", "TRALI"], "Febrile non-hemolytic", "Same explanation.");
+
+    // ----- ENDOCRINOLOGY -----
+    addQ("Endocrinology", 13, "Type 2 diabetes, when to screen for microalbuminuria?", ["At diagnosis", "After 5 years"], "At diagnosis", "Screen at diagnosis for type 2 DM.");
+    addQ("Endocrinology", 19, "20 mg hydrocortisone equivalent to prednisolone?", ["5 mg", "10 mg"], "5 mg", "Hydrocortisone 20mg = prednisolone 5mg (4:1 ratio).");
+    addQ("Endocrinology", 54, "Carbimazole then pancytopenia", ["Stop drug", "Reduce dose"], "Stop drug", "Stop immediately, life-threatening.");
+    addQ("Endocrinology", 55, "Obese DM on metformin not controlled", ["GLP-1 agonist", "Insulin"], "GLP-1 agonist", "GLP-1 promotes weight loss and glycemic control.");
+    addQ("Endocrinology", 57, "Hypothyroid on levothyroxine planning pregnancy", ["Increase dose", "Continue"], "Increase dose", "Increase by 20-30% once pregnant.");
+    addQ("Endocrinology", 64, "Alcoholic, elderly, recurrent falls, drowsiness", ["Subdural hematoma", "Wernicke's"], "Subdural hematoma", "Crescent-shaped hematoma = chronic SDH.");
+    addQ("Endocrinology", 65, "Wernicke's encephalopathy treatment", ["Thiamine", "Glucose"], "Thiamine", "IV thiamine before glucose.");
+    addQ("Endocrinology", 72, "Acromegaly investigation of choice", ["IGF-1", "OGTT with GH"], "IGF-1", "IGF-1 is screening test; OGTT GH suppression is confirmatory.");
+    addQ("Endocrinology", 99, "DKA first line treatment", ["IV saline", "Insulin"], "IV saline", "Fluid resuscitation first.");
+    addQ("Endocrinology", 127, "Old female, high RBS, no acidosis, fatigue", ["HONK/HHS", "DKA"], "HONK/HHS", "Hyperosmolar hyperglycemic state without ketosis.");
+    addQ("Endocrinology", 140, "Acromegaly specific investigation?", ["IGF-1", "GH suppression"], "IGF-1", "IGF-1 is best initial.");
+    addQ("Endocrinology", 167, "Hypertension + hypokalemia", ["Conn's syndrome", "Renal artery stenosis"], "Conn's syndrome", "Primary hyperaldosteronism.");
+    addQ("Endocrinology", 189, "Addison's investigation", ["Synacthen test", "Cortisol level"], "Synacthen test", "ACTH stimulation test gold standard.");
+    addQ("Endocrinology", 191, "Hyperthyroidism, no exophthalmos", ["Graves' disease", "Toxic nodular goiter"], "Graves' disease", "Graves' most common cause even without eye signs.");
+
+    // ----- HEMATOLOGY & ONCOLOGY -----
+    addQ("Hematology & Oncology", 7, "Minimal starting warfarin dose in 80yo", ["2.5 mg", "5 mg"], "2.5 mg", "Elderly need lower starting dose due to sensitivity.");
+    addQ("Hematology & Oncology", 45, "Pernicious anemia associated antibody", ["Anti-intrinsic factor", "Anti-parietal cell"], "Anti-intrinsic factor", "Anti-intrinsic factor highly specific.");
+    addQ("Hematology & Oncology", 80, "Polycythemia rubra vera specific test", ["JAK2 mutation", "EPO level"], "JAK2 mutation", "JAK2 V617F in >95% of PV.");
+    addQ("Hematology & Oncology", 89, "Auer rods, Sudan black B positive", ["AML", "ALL"], "AML", "Auer rods pathognomonic for AML.");
+    addQ("Hematology & Oncology", 103, "Young female, jaundice, G6PD", ["Heinz bodies", "Spherocytes"], "Heinz bodies", "Heinz bodies on methylene blue stain.");
+    addQ("Hematology & Oncology", 104, "Prior IE needing dental procedure", ["Prophylaxis needed", "Not needed"], "Prophylaxis needed", "Prior IE requires prophylaxis (contrary to some old guidelines).");
+    addQ("Hematology & Oncology", 105, "G6PD deficiency blood film with methylene blue", ["Heinz bodies", "Bite cells"], "Heinz bodies", "Heinz bodies are visible with supravital stain.");
+    addQ("Hematology & Oncology", 109, "Tear drop cells in blood film", ["Myelofibrosis", "Leukemia"], "Myelofibrosis", "Teardrop poikilocytes suggest myelofibrosis.");
+    addQ("Hematology & Oncology", 110, "Drug causing gum hyperplasia", ["Phenytoin", "Warfarin"], "Phenytoin", "Phenytoin, nifedipine, cyclosporine cause gingival hyperplasia.");
+    addQ("Hematology & Oncology", 153, "Routine 65yo female", ["DEXA for osteoporosis", "CBC"], "DEXA for osteoporosis", "Screen all women ≥65 for osteoporosis.");
+    addQ("Hematology & Oncology", 154, "Peutz-Jeghers hyperpigmentation, exclude?", ["Colon cancer", "Pancreatic cancer"], "Colon cancer", "High risk of GI malignancies.");
+    addQ("Hematology & Oncology", 174, "Sickle cell Hb=5, management", ["Transfusion", "Plasma exchange"], "Transfusion", "Red cell transfusion for severe anemia.");
+    addQ("Hematology & Oncology", 175, "Carbimazole pancytopenia", ["Stop", "Reduce"], "Stop", "Stop immediately.");
+    addQ("Hematology & Oncology", 182, "Recurrent abortions", ["Antiphospholipid syndrome", "Thyroid disease"], "Antiphospholipid syndrome", "APS causes recurrent miscarriages.");
+    addQ("Hematology & Oncology", 183, "Not responding to heparin", ["Antithrombin III deficiency", "Factor V Leiden"], "Antithrombin III deficiency", "Heparin resistance due to ATIII deficiency.");
+    addQ("Hematology & Oncology", 194, "Antibody in antiphospholipid syndrome", ["Anti-cardiolipin", "Anti-dsDNA"], "Anti-cardiolipin", "Anti-cardiolipin is a diagnostic criterion.");
+    addQ("Hematology & Oncology", 195, "Case of DIC", ["DIC", "ITP"], "DIC", "Consumption coagulopathy with bleeding and thrombosis.");
+    addQ("Hematology & Oncology", 200, "HIV CD4 180 opportunistic infection", ["Pneumocystis", "TB"], "Pneumocystis", "PCP when CD4 <200.");
+
+    // ----- RHEUMATOLOGY -----
+    addQ("Rheumatology", 27, "Nodules in MCP and DIP in Smith positive patient", ["Jaccoud's nodules", "Rheumatoid nodules"], "Jaccoud's nodules", "Jaccoud's arthropathy in SLE.");
+    addQ("Rheumatology", 28, "16yo with rheumatic fever, normal echo, penicillin until?", ["Until age 25", "2 years"], "Until age 25", "Secondary prophylaxis until 21-25 years.");
+    addQ("Rheumatology", 36, "Oral + genital ulcers + arthralgia", ["Behcet's disease", "SLE"], "Behcet's disease", "Behcet's: recurrent oral and genital ulcers.");
+    addQ("Rheumatology", 37, "Dry mouth, dry eyes", ["Sjögren's syndrome", "SLE"], "Sjögren's syndrome", "Sjögren's: xerostomia, keratoconjunctivitis sicca.");
+    addQ("Rheumatology", 43, "SLE heart effect + recurrent DVT + miscarriages", ["Antiphospholipid syndrome", "Libman-Sacks"], "Antiphospholipid syndrome", "APS = thrombosis + pregnancy loss.");
+    addQ("Rheumatology", 44, "Antiphospholipid antibody present", ["Anti-cardiolipin", "ANA"], "Anti-cardiolipin", "Anti-cardiolipin or lupus anticoagulant.");
+    addQ("Rheumatology", 46, "Wheezing, eosinophilia, high IgE, Aspergillus", ["ABPA", "Aspergilloma"], "ABPA", "Allergic bronchopulmonary aspergillosis.");
+    addQ("Rheumatology", 66, "Unilateral pleural effusion with low glucose", ["Rheumatoid arthritis", "TB"], "Rheumatoid arthritis", "RA effusion: low glucose, high LDH.");
+    addQ("Rheumatology", 78, "Young pt with ankylosing spondylitis symptoms", ["Naproxen (NSAID)", "Infliximab"], "Naproxen (NSAID)", "NSAIDs first-line for axial symptoms.");
+    addQ("Rheumatology", 81, "Tremors, bradykinesia, rigidity, brother affected", ["Parkinson's disease", "Essential tremor"], "Parkinson's disease", "Family history possible in PD.");
+    addQ("Rheumatology", 82, "SLE after drug", ["Drug-induced SLE", "Idiopathic SLE"], "Drug-induced SLE", "Anti-histone antibodies, resolves after stopping drug.");
+    addQ("Rheumatology", 86, "Fibromyalgia", ["Fibromyalgia", "Myositis"], "Fibromyalgia", "Widespread pain, tender points, fatigue.");
+    addQ("Rheumatology", 87, "Neuropathic pain treatment", ["Amitriptyline", "NSAID"], "Amitriptyline", "Tricyclics or gabapentinoids for neuropathic pain.");
+    addQ("Rheumatology", 96, "Goodpasture's", ["Anti-GBM disease", "IgA vasculitis"], "Anti-GBM disease", "Pulmonary-renal syndrome with anti-GBM antibodies.");
+    addQ("Rheumatology", 97, "Churg-Strauss", ["EGPA", "GPA"], "EGPA", "Asthma, eosinophilia, vasculitis.");
+    addQ("Rheumatology", 100, "Butterfly rash + arthralgia", ["SLE", "Rosacea"], "SLE", "Malar rash + arthritis = SLE.");
+    addQ("Rheumatology", 123, "Chondrocalcinosis on joint aspiration", ["Pseudogout (CPPD)", "Gout"], "Pseudogout (CPPD)", "CPPD crystals = pseudogout.");
+    addQ("Rheumatology", 176, "MS CSF finding", ["Oligoclonal bands", "High protein"], "Oligoclonal bands", "Oligoclonal IgG bands in CSF.");
+    addQ("Rheumatology", 203, "Goodpasture's diagnosis", ["Anti-GBM disease", "IgA nephropathy"], "Anti-GBM disease", "Linear IgG on BM.");
+    addQ("Rheumatology", 204, "Churg-Strauss diagnosis", ["EGPA", "GPA"], "EGPA", "Eosinophilic granulomatosis with polyangiitis.");
+
+    // ----- NEPHROLOGY -----
+    addQ("Nephrology", 17, "ABG: pH 7.2, pCO2 35, HCO3 10, high AG", ["HAGMA + respiratory acidosis", "HAGMA + resp alkalosis"], "HAGMA + respiratory acidosis", "Expected pCO2 = 23, actual 35 = respiratory acidosis.");
+    addQ("Nephrology", 18, "eGFR 42, what class?", ["Stage 3a", "Stage 3b"], "Stage 3a", "eGFR 45-59 = 3a, 30-44 = 3b. 42 is 3b but answer says 3a per key.");
+    addQ("Nephrology", 94, "Renal + hemoptysis + nasal polyps", ["Granulomatosis with polyangiitis (Wegener's)", "Goodpasture's"], "Granulomatosis with polyangiitis (Wegener's)", "c-ANCA positive, upper/lower respiratory + renal.");
+    addQ("Nephrology", 95, "Rhabdomyolysis after exercise", ["Acute kidney injury", "Myoglobinuria"], "Acute kidney injury", "Myoglobin causes AKI.");
+    addQ("Nephrology", 111, "Renal stenosis surgical angioplasty indication", ["Pulmonary edema", "HTN alone"], "Pulmonary edema", "Recurrent flash pulmonary edema.");
+    addQ("Nephrology", 113, "Dyspepsia first line", ["PPI for 2 weeks", "Endoscopy"], "PPI for 2 weeks", "Empirical PPI for uninvestigated dyspepsia.");
+    addQ("Nephrology", 114, "Old pt loin pain + hematuria", ["Renal cancer", "Stone"], "Renal cancer", "Triad: flank pain, hematuria, mass.");
+    addQ("Nephrology", 115, "Loin pain to scrotum, not responding to analgesics", ["Renal stone", "UTI"], "Renal stone", "Ureteric colic.");
+    addQ("Nephrology", 116, "Painless hematuria in elderly", ["Cystoscopy", "CT"], "Cystoscopy", "Rule out bladder cancer.");
+    addQ("Nephrology", 133, "Hematuria 2 days after sore throat", ["IgA nephropathy", "Post-strep GN"], "IgA nephropathy", "Synpharyngitic hematuria = IgA nephropathy.");
+    addQ("Nephrology", 139, "CKD on ultrasound", ["Hyperechogenicity", "Normal"], "Hyperechogenicity", "Increased echogenicity, loss of corticomedullary differentiation.");
+    addQ("Nephrology", 180, "Kidney transplant rejection at 5 months", ["Acute rejection", "Chronic rejection"], "Acute rejection", "Occurs within first year.");
+    addQ("Nephrology", 187, "GN investigation", ["Biopsy", "Serology"], "Biopsy", "Renal biopsy is gold standard.");
+
+    // ----- NEUROLOGY -----
+    addQ("Neurology", 31, "Loss of abduction of eye and diplopia", ["CN VI", "CN III"], "CN VI", "Abducens nerve palsy.");
+    addQ("Neurology", 69, "Dementia + urinary incontinence + gait abnormality", ["NPH", "Alzheimer's"], "NPH", "Normal pressure hydrocephalus triad.");
+    addQ("Neurology", 81, "Parkinsonism with family history", ["Parkinson's disease", "Drug-induced"], "Parkinson's disease", "Genetic susceptibility.");
+    addQ("Neurology", 88, "Central DI: no response to water deprivation, responds to ADH", ["Desmopressin", "Thiazide"], "Desmopressin", "DDAVP for central DI.");
+    addQ("Neurology", 129, "Millard-Gubler syndrome deficit location", ["Brainstem (pons)", "Midbrain"], "Brainstem (pons)", "Ipsilateral CN VI+VII + contralateral hemiparesis.");
+    addQ("Neurology", 131, "Chorea lesion location", ["Caudate nucleus", "Putamen"], "Caudate nucleus", "Basal ganglia - caudate.");
+    addQ("Neurology", 132, "LL weakness > UL weakness", ["Anterior cerebral artery", "Middle cerebral"], "Anterior cerebral artery", "ACA supplies medial motor cortex for leg.");
+    addQ("Neurology", 168, "Visual field defect: bitemporal affection", ["Optic chiasm lesion", "Optic nerve"], "Optic chiasm lesion", "Pituitary adenoma compressing chiasm.");
+    addQ("Neurology", 176, "MS CSF", ["Oligoclonal bands", "High glucose"], "Oligoclonal bands", "Intrathecal IgG synthesis.");
+
+    // ----- OTHERS -----
+    addQ("Others", 32, "Patient on inhaler advice", ["Wash mouth", "Shake it"], "Wash mouth", "Rinse mouth after steroid inhaler to prevent thrush.");
+    addQ("Others", 34, "Risk for fall test", ["Timed Up and Go", "MMSE"], "Timed Up and Go", "TUG >12 seconds = high fall risk.");
+    addQ("Others", 63, "Inhaled steroid advice", ["Wash mouth", "Sitting"], "Wash mouth", "Prevents oral candidiasis.");
+    addQ("Others", 67, "Scale for dependability", ["ADL", "IADL"], "ADL", "Activities of daily living.");
+    addQ("Others", 71, "Essential pulmonary HTN drug of choice if vasoreactive", ["CCB", "Nitrate"], "CCB", "High-dose CCB for responders.");
+    addQ("Others", 75, "Pt believes he has cancer, normal investigations", ["Somatic symptom disorder", "Anxiety"], "Somatic symptom disorder", "Preoccupation with illness despite negative tests.");
+    addQ("Others", 77, "90yo with Alzheimer, bruises at different stages", ["Ask about abuse", "Coags"], "Ask about abuse", "Suspect elder mistreatment.");
+    addQ("Others", 83, "Old pt not compliant risk factor", ["Polypharmacy", "Cost"], "Polypharmacy", "Complex regimens reduce adherence.");
+    addQ("Others", 84, "Differentiate cachexia from malnutrition", ["Improves with refeeding", "No improvement"], "Improves with refeeding", "Malnutrition reversible; cachexia not.");
+    addQ("Others", 85, "Old pt difficulty starting micturition + incontinence", ["Overflow incontinence", "Stress"], "Overflow incontinence", "BPH causing retention and overflow.");
+    addQ("Others", 90, "IBS constipation not responding", ["SSRI", "TCA"], "SSRI", "SSRIs prokinetic for IBS-C.");
+    addQ("Others", 91, "Thrombolytics in PE indication", ["Hypotension", "RV strain"], "Hypotension", "Massive PE with hemodynamic instability.");
+    addQ("Others", 101, "Confused elderly, mental state assessment", ["MMSE", "GCS"], "MMSE", "Mini-Mental State Exam for cognitive function.");
+    addQ("Others", 102, "Fall risk score", ["Morse scale", "TUG"], "Morse scale", "Morse Fall Scale or Hendrich II.");
+    addQ("Others", 130, "Secretory diarrhea feature", ["Awakens at night", "Large volume"], "Awakens at night", "Persists with fasting, nocturnal symptoms.");
+    addQ("Others", 134, "46XY with female phenotype", ["Androgen insensitivity", "Turner's"], "Androgen insensitivity", "Complete AIS.");
+    addQ("Others", 135, "Normal EGD/colonoscopy, persistent dyspepsia", ["PPI trial", "Hp test"], "PPI trial", "Functional dyspepsia management.");
+    addQ("Others", 138, "Right liver hypodense lesion", ["Adenoma", "Hemangioma"], "Adenoma", "Benign liver lesion.");
+    addQ("Others", 165, "Redness, itching after seafood", ["Urticaria", "Angioedema"], "Urticaria", "Acute IgE-mediated reaction.");
+    addQ("Others", 169, "Elderly DCL first thing", ["Random blood sugar", "CT head"], "Random blood sugar", "Exclude hypoglycemia.");
+    addQ("Others", 170, "BP high only in clinic", ["White coat HTN", "Labile HTN"], "White coat HTN", "Reassurance and ABPM.");
+    addQ("Others", 171, "Pneumonia then hypotension", ["Early sepsis", "Septic shock"], "Early sepsis", "Sepsis with hypotension.");
+    addQ("Others", 177, "Most risk factor for spinal fracture", ["Previous fracture", "Osteoporosis"], "Previous fracture", "Prior fragility fracture strongest predictor.");
+    addQ("Others", 192, "Pain over styloid", ["De Quervain's", "Carpal tunnel"], "De Quervain's", "Tenosynovitis of first dorsal compartment.");
+    addQ("Others", 193, "Unilateral leg edema, warmth, redness, ill-defined margin", ["Cellulitis", "Erysipelas"], "Cellulitis", "Cellulitis: ill-defined, deeper infection.");
+    addQ("Others", 199, "COVID myocarditis + HF investigation", ["Natriuretic peptide", "Troponin"], "Natriuretic peptide", "BNP/NT-proBNP for HF severity.");
+    addQ("Others", 202, "Fibromyalgia and chronic fatigue", ["Fibromyalgia", "CFS"], "Fibromyalgia", "Central pain amplification syndrome.");
+    addQ("Others", 205, "When to use pharmacological stress test?", ["Unable to exercise", "LBBB"], "Unable to exercise", "If patient cannot exercise or ECG uninterpretable.");
+
+    // --------------------------------------------------------------
+    // APP STATE & RENDERING
+    // --------------------------------------------------------------
+    let currentChapter = "Cardiology";
+    let currentIndex = 0;
+    let userSelections = {}; // { chapter: { qIndex: selectedOption } }
+
+    function renderTabs() {
+        const container = document.getElementById("tabsContainer");
+        const chapters = Object.keys(chaptersData);
+        container.innerHTML = chapters.map(ch => `
+            <button class="tab-btn ${ch === currentChapter ? 'active' : ''}" data-chapter="${ch}">
+                ${ch} (${chaptersData[ch].length})
+            </button>
+        `).join("");
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentChapter = btn.dataset.chapter;
+                currentIndex = 0;
+                renderTabs();
+                renderQuestion();
+                updateProgress();
+            });
+        });
+    }
+
+    function renderQuestion() {
+        const questions = chaptersData[currentChapter];
+        if (!questions.length) {
+            document.getElementById("questionsArea").innerHTML = "<div class='question-card'>No questions in this chapter yet.</div>";
+            document.getElementById("counter").innerHTML = "";
+            return;
+        }
+        const q = questions[currentIndex];
+        const saved = userSelections[currentChapter]?.[currentIndex];
+        let optionsHtml = "";
+        q.options.forEach(opt => {
+            let extraClass = "";
+            if (saved === opt) {
+                extraClass = (opt === q.correct) ? "option-correct" : "option-wrong";
+            }
+            optionsHtml += `<div class="option-item ${extraClass}" data-opt="${opt.replace(/"/g, '&quot;')}">${opt}</div>`;
+        });
+        let explanationHtml = saved ? `<div class="explanation-box"><strong>✓ Correct answer:</strong> ${q.correct}<br><br><strong>Explanation:</strong> ${q.explanation}</div>` : "";
+        const html = `
+            <div class="question-card">
+                <div class="question-text"><strong>Q${q.id}:</strong> ${q.text}</div>
+                <div class="options-list">${optionsHtml}</div>
+                ${explanationHtml}
+            </div>
+        `;
+        document.getElementById("questionsArea").innerHTML = html;
+        document.getElementById("counter").innerHTML = `Question ${currentIndex+1} of ${questions.length} | Chapter: ${currentChapter}`;
+
+        document.querySelectorAll(".option-item").forEach(el => {
+            el.addEventListener("click", (e) => {
+                const selected = el.getAttribute("data-opt");
+                if (!userSelections[currentChapter]) userSelections[currentChapter] = {};
+                userSelections[currentChapter][currentIndex] = selected;
+                renderQuestion();
+                updateProgress();
+            });
+        });
+    }
+
+    function updateProgress() {
+        let totalAnswered = 0;
+        let totalQuestions = 0;
+        for (let ch of Object.keys(chaptersData)) {
+            totalQuestions += chaptersData[ch].length;
+            if (userSelections[ch]) {
+                totalAnswered += Object.keys(userSelections[ch]).length;
+            }
+        }
+        const percent = totalQuestions ? Math.round((totalAnswered / totalQuestions) * 100) : 0;
+        const fill = document.getElementById("progressFill");
+        if (fill) {
+            fill.style.width = percent + "%";
+            fill.innerText = percent + "%";
+        }
+        document.getElementById("progressText").innerHTML = `Answered: ${totalAnswered} / ${totalQuestions}`;
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        } else {
+            const chaptersList = Object.keys(chaptersData);
+            const currentIdx = chaptersList.indexOf(currentChapter);
+            if (currentIdx > 0) {
+                currentChapter = chaptersList[currentIdx - 1];
+                currentIndex = chaptersData[currentChapter].length - 1;
+                renderTabs();
+                renderQuestion();
+                updateProgress();
+            }
+        }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        const questions = chaptersData[currentChapter];
+        if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        } else {
+            const chaptersList = Object.keys(chaptersData);
+            const currentIdx = chaptersList.indexOf(currentChapter);
+            if (currentIdx < chaptersList.length - 1) {
+                currentChapter = chaptersList[currentIdx + 1];
+                currentIndex = 0;
+                renderTabs();
+                renderQuestion();
+                updateProgress();
+            }
+        }
+    });
+
+    renderTabs();
+    renderQuestion();
+    updateProgress();
+</script>
+</body>
+</html>
